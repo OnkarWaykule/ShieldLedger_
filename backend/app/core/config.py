@@ -11,6 +11,7 @@ BACKEND_DIR = Path(__file__).resolve().parents[2]
 
 def normalize_database_url(url: str) -> str:
     """Normalize postgres:// and postgresql:// URLs to use the psycopg v3 driver."""
+    url = url.strip().strip('"').strip("'")
     if url.startswith("postgres://"):
         return "postgresql+psycopg://" + url[len("postgres://") :]
     if url.startswith("postgresql://"):
