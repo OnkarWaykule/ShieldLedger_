@@ -53,6 +53,22 @@ class Settings(BaseSettings):
     def _normalize_db_url(cls, value: str) -> str:
         return normalize_database_url(value)
 
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def _parse_cors_origins(cls, value: object) -> list[str]:
+        if isinstance(value, str):
+            trimmed = value.strip()
+            if trimmed.startswith("["):
+                import json
+
+                parsed = json.loads(trimmed)
+                if isinstance(parsed, list):
+                    return [str(item).strip() for item in parsed if str(item).strip()]
+            return [item.strip() for item in trimmed.split(",") if item.strip()]
+        if isinstance(value, list):
+            return [str(item).strip() for item in value if str(item).strip()]
+        return ["http://localhost:5173", "http://127.0.0.1:5173"]
+
 
 @lru_cache
 def get_settings() -> Settings:
